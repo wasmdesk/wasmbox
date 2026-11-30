@@ -108,7 +108,7 @@ jobs:
           cache: true
 
       - name: Install bricolint
-        run: go install github.com/go-widgets/bricolint/cmd/bricolint@v0.1.0
+        run: go -C "${{ github.workspace }}/tools/bricolint" install github.com/go-widgets/bricolint/cmd/bricolint
 
       - name: Guard against hand-drawn UI
         run: go vet -vettool="$(go env GOPATH)/bin/bricolint" ./...
