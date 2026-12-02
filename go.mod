@@ -3,7 +3,7 @@ module github.com/wasmdesk/wasmbox
 go 1.27.4
 
 require (
-	github.com/go-embedded-ruby/ruby v0.8.5
+	github.com/go-embedded-ruby/ruby v0.10.0
 	github.com/go-icons/iconoir v0.3.0
 	github.com/go-opentype/fonts v0.14.0
 	github.com/go-ruby-parser/parser v0.14.0
@@ -12,7 +12,7 @@ require (
 	github.com/go-widgets/mvvm v0.15.0
 	github.com/go-widgets/painter v0.22.0
 	github.com/go-widgets/shellterm v0.1.2
-	github.com/go-widgets/toolkit v0.416.0
+	github.com/go-widgets/toolkit v0.418.0
 	github.com/go-widgets/toolkit/rougelex v0.2.0
 	github.com/grpc-transports/websocket v0.4.0
 	github.com/wasmdesk/coreutils v0.6.0
