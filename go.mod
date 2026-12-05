@@ -7,7 +7,7 @@ require (
 	github.com/go-icons/iconoir v0.3.0
 	github.com/go-opentype/fonts v0.14.0
 	github.com/go-ruby-parser/parser v0.14.0
-	github.com/go-webengine/browserproxy v0.3.0
+	github.com/go-webengine/browserproxy v0.3.1
 	github.com/go-widgets/lineedit v0.1.1
 	github.com/go-widgets/mvvm v0.15.0
 	github.com/go-widgets/painter v0.22.0
@@ -117,7 +117,7 @@ require (
 	github.com/go-numerics/integrate v0.2.0 // indirect
 	github.com/go-numerics/optimize v0.3.1 // indirect
 	github.com/go-numerics/special v0.2.0 // indirect
-	github.com/go-opentype/opentype v0.20.0 // indirect
+	github.com/go-opentype/opentype v0.21.1 // indirect
 	github.com/go-opentype/shape v0.7.0 // indirect
 	github.com/go-pcore/pcore v0.0.0-20260831114716-f9c3e7f59eaa // indirect
 	github.com/go-puppet/puppet v0.0.0-20260918012035-fc6b0424cdbd // indirect
