@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           check-latest: true
           cache: true
 
@@ -103,7 +103,7 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           check-latest: true
           cache: true
 
@@ -124,7 +124,7 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           check-latest: true
           cache: true
 
@@ -398,7 +398,7 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           check-latest: true
           cache: true
 
@@ -474,7 +474,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           check-latest: true
           cache: true
       - uses: actions/setup-node@v7
@@ -570,7 +570,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           check-latest: true
           cache: true
       - uses: actions/setup-node@v7
