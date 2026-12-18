@@ -3,7 +3,7 @@ module github.com/wasmdesk/wasmbox
 go 1.27.4
 
 require (
-	github.com/go-embedded-ruby/ruby v0.10.0
+	github.com/go-embedded-ruby/ruby v0.10.3
 	github.com/go-icons/iconoir v0.3.0
 	github.com/go-opentype/fonts v0.14.0
 	github.com/go-ruby-parser/parser v0.14.0
@@ -11,12 +11,12 @@ require (
 	github.com/go-widgets/lineedit v0.1.1
 	github.com/go-widgets/mvvm v0.15.0
 	github.com/go-widgets/painter v0.22.0
-	github.com/go-widgets/shellterm v0.1.2
-	github.com/go-widgets/toolkit v0.423.0
+	github.com/go-widgets/shellterm v0.1.3
+	github.com/go-widgets/toolkit v0.437.0
 	github.com/go-widgets/toolkit/rougelex v0.2.0
 	github.com/grpc-transports/websocket v0.4.0
 	github.com/wasmdesk/coreutils v0.6.0
-	google.golang.org/grpc v1.86.0-dev
+	google.golang.org/grpc v1.86.0
 )
 
 require (
@@ -97,7 +97,7 @@ require (
 	github.com/go-encryptions/unixcrypt v0.1.0 // indirect
 	github.com/go-facter/facter v0.0.0-20260830120958-454b72e642ab // indirect
 	github.com/go-fft/fft v0.28.6 // indirect
-	github.com/go-gfx/gfx v0.44.0 // indirect
+	github.com/go-gfx/gfx v0.45.0 // indirect
 	github.com/go-hiera/hiera v0.0.0-20260830144306-f9304f6bec92 // indirect
 	github.com/go-hocon/hocon v0.0.0-20260831114632-08e716b40e6d // indirect
 	github.com/go-images/gif v0.2.0 // indirect
@@ -105,7 +105,7 @@ require (
 	github.com/go-images/jpeg v0.3.0 // indirect
 	github.com/go-images/jpeg2000 v0.14.0 // indirect
 	github.com/go-images/png v0.2.0 // indirect
-	github.com/go-jose/go-jose/v4 v4.1.4 // indirect
+	github.com/go-jose/go-jose/v4 v4.1.5 // indirect
 	github.com/go-kramdown/kramdown v0.3.1 // indirect
 	github.com/go-ldap/ldap/v3 v3.4.15 // indirect
 	github.com/go-liquid/liquid v0.2.0 // indirect
@@ -408,8 +408,8 @@ require (
 	golang.org/x/term v0.47.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
-	google.golang.org/genproto/googleapis/api v0.0.0-20260817212433-ac3dfec99bb1 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20260817212433-ac3dfec99bb1 // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20260921155816-b14227669459 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20260921155816-b14227669459 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	modernc.org/libc v1.79.0 // indirect
