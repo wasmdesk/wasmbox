@@ -520,7 +520,8 @@ window_id, and the relative offset. The compositor then:
   navigation), and **Escape dismisses the top-most popup** one level at a time
   (submenu before its parent). The pure routing policy is `WindowManager#key_target`;
 * **orphans** are cleaned up — closing a window dismisses its popups, and
-  closing a popup dismisses its child submenus.
+  closing a popup dismisses its child submenus. Every popup removed this way gets
+  its own `closed`, deepest first, however the ancestor was closed.
 
 **Nesting**: a popup's `parent` may be *another popup*, so a menu can open a
 submenu (placed relative to the parent popup, stacked above it). The layered

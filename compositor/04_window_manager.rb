@@ -322,6 +322,9 @@ class WindowManager
     # can post a `closed` event to the gone window's worker without a
     # post-close lookup. Cleared by reader on consumption.
     @last_closed_by_peer = nil
+    # Popups unmapped because an ancestor closed, deepest first, until the
+    # Compositor takes them to tell their clients (take_orphaned_popups).
+    @orphaned_popups = []
     # Records the most recent commit/lifecycle messages we have processed, for
     # introspection from tests. (Bounded to the last 16 — pure data.)
     @last_messages = []
@@ -702,11 +705,30 @@ class WindowManager
     unstack(win)
     # Popups anchored to this window are orphaned — unmap them too so a closed
     # parent never leaves a dangling menu on screen. (Telling the popup client
-    # it was closed is the Compositor's job; see dismiss_popups / notify_closed.)
-    child_popups(win.id).each { |p| unstack(p) } if win
+    # it was closed is the Compositor's job; see notify_orphaned_popups.)
+    orphan_popups(win.id) if win
     top = @stack.last
     top.focused = true if top
     win
+  end
+
+  # Unmap every popup below parent_id, submenus included. Each is unstacked
+  # BEFORE its own children are looked up: the parent id comes from the client,
+  # so a popup can name itself or form a loop.
+  def orphan_popups(parent_id)
+    child_popups(parent_id).each do |p|
+      next unless find(p.id)
+      unstack(p)
+      orphan_popups(p.id)
+      @orphaned_popups.push(p)
+    end
+  end
+
+  # The popups orphaned since the last call, then forgets them.
+  def take_orphaned_popups
+    list = @orphaned_popups
+    @orphaned_popups = []
+    list
   end
 
   # Minimize a normal window: mark it minimized (so the render loop skips it),

@@ -431,7 +431,9 @@ class Compositor
         spawn_dom_window(dom_desc[:url], dom_desc[:w], dom_desc[:h], dom_desc[:title])
       end
     when :closed
-      # handle_client_message already removed the window; tell the worker.
+      # handle_client_message already removed the window and its popups; tell
+      # the popups' workers, then this one.
+      notify_orphaned_popups
       win_id = msg[:window_id]
       stub_msg = JS.global.call("wasmboxMakeObject",
         "type", "closed", "window_id", win_id, "reason", "client")
@@ -444,6 +446,7 @@ class Compositor
       # removed the window from the WM and stashed its worker ref. We post the
       # `closed` event to THAT worker (not the peer that asked), then refresh
       # the iconbar.
+      notify_orphaned_popups
       stash = @wm.take_last_closed_by_peer
       if stash && stash[:external] && !stash[:worker].nil?
         stub_msg = JS.global.call("wasmboxMakeObject",
@@ -693,6 +696,8 @@ class Compositor
   # body iframe lives in the main-thread DOM (not a worker), so we instead
   # post C2M_IFRAME_DETACH so the overlay manager removes the element.
   def notify_closed(win, reason)
+    # Closing `win` may have unmapped popups below it: tell them first.
+    notify_orphaned_popups
     # Drop the closed window's cached widgets-frame buffer (see
     # 11_frame_widgets.rb) so a later window reusing the id never re-presents a
     # stale decoration.
@@ -710,10 +715,18 @@ class Compositor
     JS.global.call("wasmboxPostMessage", win.worker, msg)
   end
 
+  # Tell the clients of the popups that WindowManager#close unmapped along with
+  # an ancestor, so they release the surface.
+  def notify_orphaned_popups
+    @wm.take_orphaned_popups.each { |p| notify_closed(p, "user") }
+  end
+
   # Unmap a set of popup surfaces and tell each client it was closed. Used by
   # the pointer-grab dismissal and when a popup's parent window goes away.
   def dismiss_popups(list)
     list.each do |p|
+      # Already gone (and told) as the submenu of an earlier entry.
+      next unless @wm.find(p.id)
       @wm.close(p)
       notify_closed(p, "user")
     end
