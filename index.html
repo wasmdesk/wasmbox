@@ -279,13 +279,28 @@ try {
   }
 } catch (_) { /* private mode etc. -- harmless */ }
 
+// The system color scheme. Clients run in workers, which have no matchMedia,
+// so the page reads it and relays it. Without matchMedia, or in a browser that
+// does not know the query (it then reads back as "not all"), the scheme is not
+// known and nothing is sent. "light" also covers "no preference".
+const darkQuery = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
+const schemeKnown = darkQuery !== null && darkQuery.media !== "not all";
+const schemeName = (dark) => (dark ? "dark" : "light");
+
 worker.postMessage({
   type: B.M2C_BOOT,
   canvas: offscreen,
   w: canvas.width,
   h: canvas.height,
   storage: storageSnapshot,
+  color_scheme: schemeKnown ? schemeName(darkQuery.matches) : undefined,
 }, [offscreen]);
+
+if (schemeKnown && darkQuery.addEventListener) {
+  darkQuery.addEventListener("change", (e) => {
+    worker.postMessage({ type: B.M2C_APPEARANCE, color_scheme: schemeName(e.matches) });
+  });
+}
 
 worker.addEventListener("message", (ev) => {
   const m = ev.data;

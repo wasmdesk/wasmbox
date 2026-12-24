@@ -405,7 +405,9 @@ class Compositor
         "window_id", win.id,
         "granted_w", win.w,
         "granted_h", win.h)
-      JS.global.call("wasmboxPostMessage", worker, welcome)
+      # Through appearance.js: it adds `color_scheme` when the system's is
+      # known and tells this client about later changes.
+      JS.global.get("wasmboxAppearance").call("welcome", worker, welcome)
       # A new window joins the iconbar — but only AFTER the dock panel itself
       # has registered, otherwise notify_windows_changed is a no-op anyway. For
       # the dock's own welcome, notify_windows_changed still publishes the

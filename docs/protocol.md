@@ -140,12 +140,37 @@ is treated as `"window"`):
   window_id: 7,               // integer, unique to this compositor session
   granted_w: 200,
   granted_h: 150,
+  color_scheme: "dark",       // optional: "dark" | "light", see "Color scheme"
 }
 ```
 
 The granted size may be smaller than the requested size (the compositor may
 clamp). The client should re-allocate its SAB if `granted_w/h` differ from
 the requested values — but the bundled SDK does not implement clamping yet.
+
+### Color scheme: `appearance`  (S → C)
+
+```js
+{ type: "appearance", color_scheme: "light" }    // "dark" | "light"
+```
+
+Tells a client whether the system is in light or dark mode. A client runs in a
+Web Worker, which has no `matchMedia`, so only the page can read
+[`prefers-color-scheme`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme).
+The page relays it to the compositor worker, which relays it to clients:
+
+- `welcome` carries the current value in `color_scheme`, including for a client
+  that connects after a change.
+- `appearance` is posted on the client's port on every later change, once per
+  port (a client's popups share their parent's port), while the port has at
+  least one open window. After the `closed` of its last one nothing more is
+  sent; a new `welcome` on the port resumes the updates.
+- When the scheme is not known (the browser cannot evaluate the media query),
+  the field is omitted and no `appearance` message is sent.
+
+`"light"` also covers a browser that reports no active preference: that is how
+the media query is defined. A client that does not care ignores both; the
+compositor's own decorations follow the selected theme, not this value.
 
 ### `commit`  (C → S)
 

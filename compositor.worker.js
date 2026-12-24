@@ -40,6 +40,7 @@ importScripts("./bridge.js");
 importScripts("./ociapps-loader.js");
 importScripts("./audio-proto.js");
 importScripts("./audio-relay.js");
+importScripts("./appearance.js");
 importScripts("./wasm_exec.js");
 
 const B = globalThis.WASMBOX_BRIDGE;
@@ -435,7 +436,7 @@ globalThis.wasmboxSpawnWorker = function (url) {
     },
     addEventListener(name, cb) { channel.port1.addEventListener(name, cb); },
     removeEventListener(name, cb) { channel.port1.removeEventListener(name, cb); },
-    terminate() { globalThis.wasmboxAudioClose(channel.port1); try { channel.port1.close(); } catch (_) {} worker.terminate(); },
+    terminate() { globalThis.wasmboxAppearance.forget(channel.port1); globalThis.wasmboxAudioClose(channel.port1); try { channel.port1.close(); } catch (_) {} worker.terminate(); },
   };
 };
 
@@ -525,6 +526,7 @@ globalThis.wasmboxSpawnFromOCI = async function (ref) {
     addEventListener(name, cb) { channel.port1.addEventListener(name, cb); },
     removeEventListener(name, cb) { channel.port1.removeEventListener(name, cb); },
     terminate() {
+      globalThis.wasmboxAppearance.forget(channel.port1);
       globalThis.wasmboxAudioClose(channel.port1);
       try { channel.port1.close(); } catch (_) {}
       // Revoke blob URLs to free memory. Safe to call after the worker has
@@ -826,7 +828,10 @@ globalThis.wasmboxMakeObject = function () {
   return o;
 };
 
-globalThis.wasmboxPostMessage = function (worker, msg) { worker.postMessage(msg); };
+globalThis.wasmboxPostMessage = function (worker, msg) {
+  worker.postMessage(msg);
+  globalThis.wasmboxAppearance.sent(worker, msg);   // a `closed` ends the updates
+};
 
 // Bridge a child worker's `message` event onto the compositor's per-worker bus
 // element. Same shape as the step-B helper, but in step C.1 `worker` is the
@@ -1348,6 +1353,8 @@ self.addEventListener("message", async (ev) => {
       viewportH = m.h | 0;
       // Seed storage before the Ruby boot block runs restore_layout.
       if (m.storage) fakeStorage._seed(m.storage);
+      // Before the boot, so no client can be welcomed without it.
+      globalThis.wasmboxAppearance.set(m.color_scheme);
       await bootWasm();
       return;
 
@@ -1365,6 +1372,10 @@ self.addEventListener("message", async (ev) => {
 
     case B.M2C_DOM_EVENT:
       dispatchDomEvent(m);
+      return;
+
+    case B.M2C_APPEARANCE:
+      globalThis.wasmboxAppearance.set(m.color_scheme);
       return;
 
     case B.M2C_SPAWN_EXTERNAL:

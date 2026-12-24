@@ -9,7 +9,8 @@
 // shapes the two ends exchange so both sides import the same constants.
 //
 //   main -> compositor
-//     { type: "boot",       canvas: OffscreenCanvas, w, h }
+//     { type: "boot",       canvas: OffscreenCanvas, w, h, storage, color_scheme? }
+//     { type: "appearance", color_scheme: "dark"|"light" }
 //     { type: "resize",     w, h }
 //     { type: "dom_event",  target: "window"|"canvas",
 //                            kind: "keydown"|"keyup"|"mousedown"|"mousemove"|
@@ -61,6 +62,10 @@ const WASMBOX_BRIDGE = Object.freeze({
   // C2M_IFRAME_* for the compositor->main side of the protocol.
   //   { type:"spawn_dom_window", url, w, h, title? }
   M2C_SPAWN_DOM_WINDOW:  "spawn_dom_window",
+  // The system color scheme changed. Only the page can know it (no
+  // matchMedia in a worker); the boot message carries the starting value.
+  //   { type:"appearance", color_scheme:"dark"|"light" }
+  M2C_APPEARANCE:        "appearance",
 
   // compositor -> main
   C2M_READY:             "ready",
