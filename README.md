@@ -85,7 +85,9 @@ Beyond bare window management, the compositor ships a small DE shell, all in Rub
 ## Clients
 
 Clients live under `clients/` and are built for `js/wasm`. Most are pure-Go
-toolkit consumers; one is authored entirely in Ruby:
+toolkit consumers; one is authored entirely in Ruby. The compositor tells each
+of them whether the system is in light or dark mode, at connect and on every
+change (see [Color scheme](docs/protocol.md#color-scheme-appearance--s--c)):
 
 | Client | What it is |
 |--------|------------|

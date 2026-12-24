@@ -140,6 +140,10 @@ jobs:
         working-directory: test
         run: node popup-sdk.test.mjs
 
+      - name: Color scheme relay unit test (no deps)
+        working-directory: test
+        run: node appearance.test.mjs
+
       - name: Build wasm + clients + serve (task build)
         uses: arduino/setup-task@v3.0.0
         with:
@@ -180,6 +184,10 @@ jobs:
         env:
           WASMBOX_BASE_URL: "http://127.0.0.1:8137"
         run: node probe-audio.mjs
+
+      - name: Run headless color-scheme probe (chromium + firefox + webkit; at connect, on change, unknown)
+        working-directory: test
+        run: node probe-appearance.mjs
 
       - name: Run headless popup probe (open + grab-dismiss)
         working-directory: test
@@ -433,7 +441,7 @@ jobs:
         run: |
           SITE=/tmp/wasmbox-site
           rm -rf "$SITE" && mkdir -p "$SITE/clients/sdk"
-          cp index.html coi-serviceworker.js bridge.js a11y-bridge.js audio-proto.js audio-host.js audio-relay.js audioring/audio-worklet.js boot-config.js \
+          cp index.html coi-serviceworker.js bridge.js a11y-bridge.js audio-proto.js audio-host.js audio-relay.js appearance.js audioring/audio-worklet.js boot-config.js \
              compositor.worker.js ociapps-loader.js wasm_exec.js wasmbox.wasm "$SITE/"
           cp clients/sdk/sdk.js "$SITE/clients/sdk/sdk.js"
           touch "$SITE/.nojekyll"
@@ -523,7 +531,7 @@ jobs:
             -pak /tmp/lite/id1/pak0.pak -music-dir /tmp/empty-music -out /tmp/oci-quake-assets
           SITE=/tmp/quake-site
           rm -rf "$SITE" && mkdir -p "$SITE"
-          cp index.html coi-serviceworker.js bridge.js a11y-bridge.js audio-proto.js audio-host.js audio-relay.js audioring/audio-worklet.js boot-config.js compositor.worker.js \
+          cp index.html coi-serviceworker.js bridge.js a11y-bridge.js audio-proto.js audio-host.js audio-relay.js appearance.js audioring/audio-worklet.js boot-config.js compositor.worker.js \
              ociapps-loader.js wasm_exec.js wasmbox.wasm "$SITE/"
           cp -R clients "$SITE/clients"
           touch "$SITE/.nojekyll"
@@ -620,7 +628,7 @@ jobs:
             -out /tmp/oci-doom-assets -ref doom-assets:latest
           SITE=/tmp/doom-site
           rm -rf "$SITE" && mkdir -p "$SITE"
-          cp index.html coi-serviceworker.js bridge.js a11y-bridge.js audio-proto.js audio-host.js audio-relay.js audioring/audio-worklet.js boot-config.js compositor.worker.js \
+          cp index.html coi-serviceworker.js bridge.js a11y-bridge.js audio-proto.js audio-host.js audio-relay.js appearance.js audioring/audio-worklet.js boot-config.js compositor.worker.js \
              ociapps-loader.js wasm_exec.js wasmbox.wasm "$SITE/"
           cp -R clients "$SITE/clients"
           touch "$SITE/.nojekyll"
