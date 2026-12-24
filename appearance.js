@@ -17,7 +17,8 @@
 
 (function (g) {
   let scheme = null;     // "dark" | "light" | null (not known)
-  const ports = new Map(); // MessagePort -> client wrapper, one per client wire
+  // One entry per client wire: MessagePort -> { worker, windows: open ids }.
+  const ports = new Map();
 
   function known(s) { return s === "dark" || s === "light"; }
 
@@ -28,7 +29,7 @@
     set(next) {
       if (!known(next) || next === scheme) return;
       scheme = next;
-      for (const worker of ports.values()) {
+      for (const { worker } of ports.values()) {
         try {
           worker.postMessage({ type: "appearance", color_scheme: scheme });
         } catch (_) { /* a dead client must not starve the others */ }
@@ -39,8 +40,23 @@
     // remember the client for later changes.
     welcome(worker, msg) {
       if (scheme !== null) msg.color_scheme = scheme;
-      ports.set(worker._port || worker, worker);
+      const port = worker._port || worker;
+      const windows = ports.get(port)?.windows ?? new Set();
+      windows.add(msg.window_id);
+      ports.set(port, { worker, windows });
       worker.postMessage(msg);
+    },
+
+    // Called with every message the compositor posts. A `closed` ends one
+    // window; the client is dropped with its last one, since several windows
+    // (a window and its popups) share a port. A later `welcome` adds it back.
+    sent(worker, msg) {
+      if (msg.type !== "closed") return;
+      const port = worker._port || worker;
+      const client = ports.get(port);
+      if (!client) return;
+      client.windows.delete(msg.window_id);
+      if (client.windows.size === 0) ports.delete(port);
     },
 
     // Drop a client whose port is being closed.

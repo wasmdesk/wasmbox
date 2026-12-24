@@ -162,7 +162,9 @@ The page relays it to the compositor worker, which relays it to clients:
 - `welcome` carries the current value in `color_scheme`, including for a client
   that connects after a change.
 - `appearance` is posted on the client's port on every later change, once per
-  port (a client's popups share their parent's port).
+  port (a client's popups share their parent's port), while the port has at
+  least one open window. After the `closed` of its last one nothing more is
+  sent; a new `welcome` on the port resumes the updates.
 - When the scheme is not known (the browser cannot evaluate the media query),
   the field is omitted and no `appearance` message is sent.
 

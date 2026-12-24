@@ -81,6 +81,26 @@ const tests = {
     assert.deepEqual([...c.got, ...d.got].filter((m) => m.type === "appearance"), [change("dark")]);
   },
 
+  "a port is told until its last window is closed, and again after a new welcome"() {
+    const a = load(), c = client(), popup = client(c._port);
+    const closed = (id) => ({ type: "closed", window_id: id });
+    const told = () => [...c.got, ...popup.got].filter((m) => m.type === "appearance").length;
+    a.welcome(c, welcome(1));
+    a.welcome(popup, welcome(2));
+    a.sent(c, { type: "input", window_id: 2 });
+    a.sent(popup, closed(2));
+    a.sent(popup, closed(2));
+    a.set("dark");
+    assert.equal(told(), 1, "one window is still open");
+    a.sent(c, closed(1));
+    a.sent(c, closed(1));
+    a.set("light");
+    assert.equal(told(), 1, "no window is left");
+    a.welcome(c, welcome(3));
+    a.set("dark");
+    assert.equal(told(), 2, "a new window");
+  },
+
   "a forgotten client is not told, and a throwing one does not starve the rest"() {
     const a = load(), gone = client(), c = client();
     const dead = { _port: {}, postMessage(m) { if (m.type === "appearance") throw new Error("dead"); } };

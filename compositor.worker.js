@@ -828,7 +828,10 @@ globalThis.wasmboxMakeObject = function () {
   return o;
 };
 
-globalThis.wasmboxPostMessage = function (worker, msg) { worker.postMessage(msg); };
+globalThis.wasmboxPostMessage = function (worker, msg) {
+  worker.postMessage(msg);
+  globalThis.wasmboxAppearance.sent(worker, msg);   // a `closed` ends the updates
+};
 
 // Bridge a child worker's `message` event onto the compositor's per-worker bus
 // element. Same shape as the step-B helper, but in step C.1 `worker` is the

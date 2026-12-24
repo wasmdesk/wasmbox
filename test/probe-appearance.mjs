@@ -2,8 +2,9 @@
 // time and on every change. The page's prefers-color-scheme is emulated; the
 // compositor, the client wire and the JS SDK are the real ones.
 //
-// Run after `task build:compositor`: node probe-appearance.mjs [engine...]
-// (default: chromium firefox webkit).
+// The page boots the dock and the hello client too, and any 404 is a page error,
+// so run after `task build:compositor build:hello build:dock`:
+// node probe-appearance.mjs [engine...]  (default: chromium firefox webkit).
 
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -31,17 +32,21 @@ const server = createServer(async (req, res) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-async function boot(browser, { colorScheme, noMatchMedia = false }) {
+// matchMedia: "missing" removes it; "not all" makes every query one the browser
+// does not know.
+async function boot(browser, { colorScheme, matchMedia = "real" }) {
   const context = await browser.newContext({ colorScheme });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  await page.addInitScript((drop) => {
-    if (drop) window.matchMedia = undefined;
+  await page.addInitScript((mode) => {
+    const real = window.matchMedia.bind(window);
+    if (mode === "missing") window.matchMedia = undefined;
+    if (mode === "not all") window.matchMedia = () => real("not all");
     window.__got = [];
     const c = new BroadcastChannel("wasmbox-appearance-probe");
     c.onmessage = (e) => window.__got.push(e.data);
-  }, noMatchMedia);
+  }, matchMedia);
   await page.goto(`${base}/index.html`, { waitUntil: "load" });
   await page.waitForFunction(() => {
     if (globalThis.wasmboxError) throw new Error(String(globalThis.wasmboxError));
@@ -90,16 +95,28 @@ async function run(engine) {
     await page.waitForTimeout(300);
     assert.equal((await received(page, "a")).length, 3, "no duplicate for a");
     assert.equal((await received(page, "b")).length, 2, "no duplicate for b");
+
+    // A client that closed its window is told nothing more.
+    await page.evaluate(() => new BroadcastChannel("wasmbox-appearance-probe").postMessage({ close: "a" }));
+    await page.waitForFunction(() => window.__got.some((r) => r.who === "a" && r.msg.type === "closed"),
+      undefined, { timeout: 15000 });
+    await page.emulateMedia({ colorScheme: "light" });
+    assert.deepEqual((await until(page, "b", 3))[2], ["appearance", "light"], "switch after a close");
+    await page.waitForTimeout(300);
+    assert.equal((await received(page, "a")).length, 3, "nothing after closed");
     assert.deepEqual(errors, [], "page errors");
 
     // Scheme not known: no field, and nothing on a switch.
-    const unknown = await boot(browser, { colorScheme: "dark", noMatchMedia: true });
-    await connect(unknown.page, "c");
-    await until(unknown.page, "c", 1);
-    await unknown.page.emulateMedia({ colorScheme: "light" });
-    await unknown.page.waitForTimeout(500);
-    assert.deepEqual(await received(unknown.page, "c"), [["welcome", null]], "unknown scheme");
-    assert.deepEqual(unknown.errors, [], "page errors without matchMedia");
+    for (const matchMedia of ["missing", "not all"]) {
+      const unknown = await boot(browser, { colorScheme: "dark", matchMedia });
+      await connect(unknown.page, "c");
+      await until(unknown.page, "c", 1);
+      await unknown.page.emulateMedia({ colorScheme: "light" });
+      await unknown.page.waitForTimeout(500);
+      assert.deepEqual(await received(unknown.page, "c"), [["welcome", null]], "unknown scheme, " + matchMedia);
+      assert.deepEqual(unknown.errors, [], "page errors, matchMedia " + matchMedia);
+      await unknown.context.close();
+    }
   } finally {
     await browser.close();
   }

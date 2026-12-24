@@ -19,3 +19,8 @@ client.onWelcome(() => {
   client.commit();
 });
 client.start();
+
+// The probe asks a client, by name, to close its own window.
+report.addEventListener("message", (ev) => {
+  if (ev.data.close === who) client.requestClose();
+});
