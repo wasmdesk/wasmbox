@@ -60,6 +60,20 @@ func main() {
 	}
 	// Pass-through Ruby's stdout so test reports show.
 	os.Stdout.Write(out.Bytes())
+	if !*raw {
+		core, err := loadCompositorClose(*dir, pure)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "rbtest: load %s: %v\n", *dir, err)
+			os.Exit(2)
+		}
+		out.Reset()
+		if err := ruby.Run(core, &out); err != nil {
+			fmt.Fprintln(os.Stderr, out.String())
+			fmt.Fprintf(os.Stderr, "rbtest FAIL: %v\n", err)
+			os.Exit(1)
+		}
+		os.Stdout.Write(out.Bytes())
+	}
 	fmt.Println("rbtest: PASS")
 }
 
